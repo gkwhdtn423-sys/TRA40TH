@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>익명 채팅방</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background-color: #f0f2f5;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+    }
+
+    /* 채팅방 메인 컨테이너 */
+    .chat-container {
+      width: 100%;
+      max-width: 440px;
+      height: 90vh;
+      background-color: #ffffff;
+      border-radius: 16px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    /* 상단 헤더 */
+    .chat-header {
+      padding: 16px 20px;
+      background-color: #1e293b;
+      color: #ffffff;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .header-info h2 {
+      font-size: 1.1rem;
+      font-weight: 600;
+    }
+
+    .header-info span {
+      font-size: 0.8rem;
+      color: #94a3b8;
+    }
+
+    .user-badge {
+      font-size: 0.75rem;
+      background-color: #334155;
+      padding: 4px 10px;
+      border-radius: 12px;
+      color: #38bdf8;
+    }
+
+    /* 메시지 목록 영역 */
+    .chat-messages {
+      flex: 1;
+      padding: 20px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      background-color: #f8fafc;
+    }
+
+    /* 개별 메시지 공통 */
+    .message-wrapper {
+      display: flex;
+      flex-direction: column;
+      max-width: 75%;
+    }
+
+    .message-sender {
+      font-size: 0.75rem;
+      color: #64748b;
+      margin-bottom: 4px;
+    }
+
+    .message-bubble {
+      padding: 10px 14px;
+      border-radius: 14px;
+      font-size: 0.95rem;
+      line-height: 1.4;
+      word-break: break-word;
+    }
+
+    .message-time {
+      font-size: 0.65rem;
+      color: #94a3b8;
+      margin-top: 4px;
+    }
+
+    /* 상대방 메시지 */
+    .received {
+      align-self: flex-start;
+    }
+
+    .received .message-bubble {
+      background-color: #ffffff;
+      color: #1e293b;
+      border: 1px solid #e2e8f0;
+      border-bottom-left-radius: 2px;
+    }
+
+    .received .message-time {
+      text-align: left;
+    }
+
+    /* 내 메시지 */
+    .sent {
+      align-self: flex-end;
+    }
+
+    .sent .message-sender {
+      display: none;
+    }
+
+    .sent .message-bubble {
+      background-color: #2563eb;
+      color: #ffffff;
+      border-bottom-right-radius: 2px;
+    }
+
+    .sent .message-time {
+      text-align: right;
+    }
+
+    /* 하단 입력 폼 */
+    .chat-input-area {
+      padding: 14px 16px;
+      background-color: #ffffff;
+      border-top: 1px solid #e2e8f0;
+      display: flex;
+      gap: 8px;
+    }
+
+    .chat-input {
+      flex: 1;
+      padding: 10px 14px;
+      border: 1px solid #cbd5e1;
+      border-radius: 24px;
+      font-size: 0.95rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .chat-input:focus {
+      border-color: #2563eb;
+    }
+
+    .send-btn {
+      background-color: #2563eb;
+      color: #ffffff;
+      border: none;
+      border-radius: 50%;
+      width: 40px;
+      height: 40px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      cursor: pointer;
+      transition: background-color 0.2s;
+    }
+
+    .send-btn:hover {
+      background-color: #1d4ed8;
+    }
+
+    .send-btn svg {
+      width: 18px;
+      height: 18px;
+      fill: currentColor;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="chat-container">
+    <!-- 헤더 -->
+    <header class="chat-header">
+      <div class="header-info">
+        <h2>익명 대화방</h2>
+        <span>모든 대화는 비공개입니다</span>
+      </div>
+      <div class="user-badge" id="currentUserBadge">나: 접속 중...</div>
+    </header>
+
+    <!-- 메시지 목록 -->
+    <main class="chat-messages" id="messagesContainer">
+      <!-- 상대방 메시지 예시 -->
+      <div class="message-wrapper received">
+        <span class="message-sender">익명 #104</span>
+        <div class="message-bubble">안녕하세요! 익명 대화방에 오신 것을 환영합니다.</div>
+        <span class="message-time">오후 2:30</span>
+      </div>
+
+      <!-- 내 메시지 예시 -->
+      <div class="message-wrapper sent">
+        <div class="message-bubble">반갑습니다.</div>
+        <span class="message-time">오후 2:31</span>
+      </div>
+    </main>
+
+    <!-- 메시지 입력창 -->
+    <form class="chat-input-area" id="chatForm">
+      <input 
+        type="text" 
+        class="chat-input" 
+        id="messageInput" 
+        placeholder="메시지를 입력하세요..." 
+        autocomplete="off"
+        required
+      />
+      <button type="submit" class="send-btn" aria-label="전송">
+        <svg viewBox="0 0 24 24">
+          <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/>
+        </svg>
+      </button>
+    </form>
+  </div>
+
+  <script>
+    // 랜덤 익명 닉네임 생성
+    const myId = "익명 #" + Math.floor(100 + Math.random() * 900);
+    document.getElementById("currentUserBadge").textContent = `나: ${myId}`;
+
+    const chatForm = document.getElementById("chatForm");
+    const messageInput = document.getElementById("messageInput");
+    const messagesContainer = document.getElementById("messagesContainer");
+
+    // 메시지 전송 이벤트 처리
+    chatForm.addEventListener("submit", function (e) {
+      e.preventDefault();
+      const text = messageInput.value.trim();
+      if (!text) return;
+
+      const now = new Date();
+      const timeStr = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+      // 메시지 DOM 생성
+      const wrapper = document.createElement("div");
+      wrapper.className = "message-wrapper sent";
+
+      const bubble = document.createElement("div");
+      bubble.className = "message-bubble";
+      bubble.textContent = text;
+
+      const time = document.createElement("span");
+      time.className = "message-time";
+      time.textContent = timeStr;
+
+      wrapper.appendChild(bubble);
+      wrapper.appendChild(time);
+      messagesContainer.appendChild(wrapper);
+
+      // 입력창 초기화 및 자동 스크롤
+      messageInput.value = "";
+      messagesContainer.scrollTop = messagesContainer.scrollHeight;
+    });
+  </script>
+</body>
+</html>
